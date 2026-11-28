@@ -8,7 +8,7 @@ The following security hardening mechanisms have been fully implemented, tested,
 - **API Security:** All custom Route Handlers enforce strict `isSameOriginRequest` checks, blocking CSRF and missing `Origin` headers. Handler-level authorization validates the correct realm (Admin vs. Exhibitor) to prevent cross-contamination. IDOR protections ensure Exhibitors only access their own visits.
 - **Offline Integrity:** Sync idempotency is guaranteed via `localId` UUIDv7s. Scans made before login remain isolated in IndexedDB.
 - **Upload Hardening:** Image uploads are re-encoded via Sharp, removing metadata and rejecting malformed/SVG files to prevent arbitrary script execution.
-- **Testing:** 96 integration tests run on every CI build to assert the security boundaries (cross-realm cookies, rate limiting, and IDOR).
+- **Testing:** Automated unit and integration tests run on every CI build to assert the security boundaries (cross-realm cookies, rate limiting, and IDOR).
 
 ## 2. Production Configuration Audit
 
@@ -23,7 +23,7 @@ The following security hardening mechanisms have been fully implemented, tested,
 
 ## 3. Dependency Audit Findings (`pnpm audit`)
 The final dependency scan surfaced 4 vulnerabilities. None pose an exploitable risk in our specific production runtime context:
-1. **`cross-spawn` (High, CVE-2024-27980):** Windows-specific RCE in `cross-spawn`. *Mitigation:* Transitive dev dependency (via `eslint`). Not included in production Alpine Linux images.
+1. **`cross-spawn` (High, CVE-2024-27980):** Windows-specific RCE in `cross-spawn`. *Mitigation:* Transitive dev-only dependency; not included in production Alpine Linux images.
 2. **`esbuild` (Moderate, GHSA-67mh-4wv8-2f99):** Local development server CSRF. *Mitigation:* Transitive dev dependency (via `drizzle-kit`). Does not exist in the production runtime environment.
 3. **`xlsx` (High, GHSA-5pgg-2g8v-p4x9):** ReDoS via malformed XLSX files. *Mitigation:* `xlsx` is included in the production image for import/export. Attack surface is restricted exclusively to authenticated Admins with valid sessions. Uploads are strictly size-limited by the handler.
 4. **`file-type` (Moderate, GHSA-5v7r-6r5c-r473):** Infinite loop via malformed ASF streams. *Mitigation:* Transitive dependency via `node-vibrant`. The logo upload endpoint exclusively pre-filters by `image/png`, `image/jpeg`, and `image/webp` via `sharp` before extracting colors, rendering this unreachable.

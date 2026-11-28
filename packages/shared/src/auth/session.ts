@@ -19,12 +19,12 @@ export interface VerifiedSession {
 
 const SESSION_REALMS = {
   admin: {
-    issuer: "bye2-admin",
-    audience: "bye2-admin-session",
+    issuer: "bye-event-admin",
+    audience: "bye-event-admin-session",
   },
   exhibitor: {
-    issuer: "bye2-exhibitor",
-    audience: "bye2-exhibitor-session",
+    issuer: "bye-event-exhibitor",
+    audience: "bye-event-exhibitor-session",
   },
 } as const;
 

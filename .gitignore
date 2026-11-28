@@ -13,8 +13,12 @@ out/
 # Drizzle
 packages/db/drizzle/
 
-# Local trusted-development TLS certificates
+# Local TLS certificates
 **/.certs/
+*.pem
+*.key
+*.p12
+*.pfx
 
 # Env files
 .env

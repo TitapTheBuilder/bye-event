@@ -13,8 +13,8 @@ async function signExhibitorToken(
   return new SignJWT(claims)
     .setProtectedHeader({ alg: algorithm })
     .setSubject("user-123")
-    .setIssuer(options.issuer ?? "bye2-exhibitor")
-    .setAudience(options.audience ?? "bye2-exhibitor-session")
+    .setIssuer(options.issuer ?? "bye-event-exhibitor")
+    .setAudience(options.audience ?? "bye-event-exhibitor-session")
     .setIssuedAt()
     .setExpirationTime("1h")
     .sign(new TextEncoder().encode(SECRET));

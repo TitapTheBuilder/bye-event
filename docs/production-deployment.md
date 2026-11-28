@@ -1,6 +1,6 @@
 # Production Deployment & Operational Runbook
 
-This document serves as the operational guide and incident runbook for the Exhibition Visitor-Scanning Platform. It supplements the `production-security-checklist.md` by providing the required human/operational procedures that cannot be autoped in the repository.
+This document serves as the operational guide and incident runbook for the Exhibition Visitor-Scanning Platform. It supplements `production-security-checklist.md` by documenting the operational procedures that cannot be automated inside the repository.
 
 ## 1. Infrastructure Specifications
 
@@ -64,3 +64,10 @@ pg_restore -h <new-db-host> -U postgres -d <dbname> -1 backup_$(date +%F).dump
 
 ### Launch Approval
 Before exposing the Exhibitor PWA to the public internet, the Release Owner and Security Reviewer must execute the Staging verification tests (Section 12 of the checklist) on the actual deployment infrastructure and sign the release record.
+
+## 5. PII Data Flow & Retention
+
+- **Database (PostgreSQL):** Stores visitor records (`first_name`, `last_name`, `company`, `phone_number`, `email`, `qr_token`, `short_code`), exhibitor accounts, admin accounts, and visit logs. Soft deletion (`deactivated_at`) is used for visitors and exhibitors to preserve visit analytics.
+- **On-Device Storage (IndexedDB):** The Exhibitor PWA caches scanned visitor details in `visitorCache` and queues unsynced scans in `visitOutbox` for offline reliability. No session cookies, JWTs, or passwords are stored in IndexedDB or `localStorage`.
+- **Uploads & Exports:** Uploaded branding logos are re-encoded as metadata-free PNG files in the shared `uploads-data` volume. CSV/XLSX/JSON/PDF exports are generated on demand for authenticated users with `Cache-Control: no-store`.
+- **Backups & Logs:** Encrypted database backups follow a 30-day retention policy. Application and proxy logs redact credentials, tokens, QR codes, and visitor PII.

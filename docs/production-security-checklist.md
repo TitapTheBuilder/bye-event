@@ -28,7 +28,7 @@ Release record:
 
 These findings were observed on 2026-08-11. The repository-level remediations below were implemented and validated; deployment-specific controls in the remaining sections still require evidence from the real production environment.
 
-**ENVIRONMENT BLOCKER NOTE:** Due to the absence of a Docker daemon in the current build environment, dynamic staging verification (Section 12) and Caddy HTTP header validation cannot be executed here. These items, along with AWS/Infrastructure requirements, remain unchecked and are documented in `docs/production-deployment.md` for the Release Owner to verify operationally.
+**STAGING VERIFICATION NOTE:** Dynamic staging checks (Section 12), Caddy TLS header validation, and infrastructure controls must be executed on the target staging/production environment and documented in `docs/production-deployment.md` prior to launch.
 
 
 - [x] **P0 — remove development secrets and credentials from production deployment paths.** `compose.production.yml` requires injected database URLs and independent realm secrets. Development credentials exist only in the loopback-bound `compose.dev.yml`.
@@ -66,7 +66,7 @@ Evidence/notes:
   - 1.5: Public route inventory verified: `/login`, `/api/auth/login`, `/api/auth/signup`, `/api/health/*`, `/api/visitors/lookup`, `/uploads/*`.
   - 1.6: Exact Set matching and `/uploads` prefix boundary in `apps/admin/proxy.ts`.
   - 1.7: `ADMIN_SESSION_COOKIE` vs `EXHIBITOR_SESSION_COOKIE`, separate session secrets, database tables, and roles.
-  - 1.9: Data flow diagram added to `README.md` under "PII Data Flow & Retention".
+  - 1.9: Documented in `docs/production-deployment.md` under "PII Data Flow & Retention".
 
 ## 2. TLS, cookies, sessions, and authentication
 
@@ -155,7 +155,7 @@ Evidence/notes:
   - 4.5 & 4.6: Tested in `apps/exhibitor/lib/offline/scan.test.ts` and `sync-engine.test.ts`.
   - 4.7: IndexedDB schema strictly limits stored records in `apps/exhibitor/lib/offline/idb.ts`.
   - 4.8: Serwist `NetworkOnly` policy for `/api/` in `apps/exhibitor/app/sw.ts`.
-  - 4.9: Documented in `README.md` "PII Data Flow & Retention".
+  - 4.9: Documented in `docs/production-deployment.md` under "PII Data Flow & Retention".
   - 4.10: Verified in `apps/exhibitor/lib/offline/sync-engine.test.ts`.
   - 4.11: Verified in `apps/exhibitor/lib/offline/idb.test.ts`.
 
@@ -239,8 +239,8 @@ Evidence/notes:
 - Owner: Engineering
 - Evidence:
   - 7.4: Schema maintained exclusively in `packages/db/src/schema.ts`; zero runtime DDL.
-  - 7.5: Drizzle SQL migrations committed in `packages/db/drizzle`.
-  - 7.11: Documented in `README.md` "PII Data Flow & Retention".
+  - 7.5: Drizzle SQL migrations committed in `packages/db/migrations`.
+  - 7.11: Documented in `docs/production-deployment.md` under "PII Data Flow & Retention".
   - 7.12 & 7.13: Tested in schema definitions and sync/delete route handlers.
 
 ## 8. Infrastructure, containers, and secret management
@@ -334,7 +334,7 @@ Evidence/notes:
 - Owner: Engineering
 - Evidence:
   - 11.3 & 11.4: Documented in `docs/production-deployment.md` Section 3 (Incident Readiness & Runbooks).
-  - 11.6 & 11.7: Handled via Admin visitors management, soft-delete, and export APIs; documented in `README.md` "PII Data Flow & Retention".
+  - 11.6 & 11.7: Handled via Admin visitors management, soft-delete, and export APIs; documented in `docs/production-deployment.md` under "PII Data Flow & Retention".
   - 11.9: Schema rollback & migration safety procedures documented in `docs/production-deployment.md` Section 2.
 
 ## 12. Final staging attack-path tests
